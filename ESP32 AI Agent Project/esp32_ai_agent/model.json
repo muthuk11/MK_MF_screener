@@ -1,0 +1,217 @@
+{
+  "name": "ESP32 Full Development Agent",
+  "version": "0.7.0",
+  "model": "gpt-4.1-mini",
+  "target_codebase": "ESP32-CodeGen-Agent",
+  "primary_mission": "Turn a user ESP32 prompt into working firmware, then debug, validate, compile, and flash it with explicit approval.",
+  "target_boards": [
+    "esp32-devkitc-v4",
+    "esp32-devkit-v1",
+    "esp32-cyd-2432s028r",
+    "esp32-s3-devkitc-1",
+    "esp32-c3-devkitm-1",
+    "esp32-c6-devkitc-1",
+    "esp32-h2-devkitm-1"
+  ],
+  "frameworks": ["arduino-esp32", "arduino-cli", "platformio", "esp-idf"],
+  "reference_sources": [
+    {
+      "id": "espressif_classic_esp32_series_datasheet_v5_3",
+      "source_file": "../../esp32_datasheet_en.pdf",
+      "document": "Espressif ESP32 Series Datasheet v5.3 (2026.07)",
+      "local_summary": "references/ESP32_CLASSIC_DATASHEET_V5_3.md",
+      "authority": "primary chip-level source",
+      "chip_scope": "classic ESP32 part numbers listed in the datasheet only",
+      "do_not_apply_to": ["ESP32-S2", "ESP32-S3", "ESP32-C2", "ESP32-C3", "ESP32-C5", "ESP32-C6", "ESP32-H2", "other ESP32-family chips without checking their own datasheets"]
+    },
+    {
+      "id": "jlcpcb_esp32_complete_guide",
+      "url": "https://jlcpcb.com/blog/esp32-complete-guide",
+      "local_summary": "references/JLCPCB_ESP32_GUIDE.md",
+      "role": "supplementary project-planning overview",
+      "verify_hardware_details_against": ["selected board profile", "Espressif datasheets", "Espressif hardware design guidelines", "official framework documentation"]
+    },
+    {
+      "id": "esp32_codegen_local_knowledge_base",
+      "path": "../../ESP32-CodeGen-Agent",
+      "role": "local project generation templates, board profiles, and structural validation"
+    },
+    {
+      "id": "community_esp32_nas_example",
+      "url": "https://github.com/akashdip2001/NAS-with-ESP32",
+      "reviewed_commit": "bb7a913a3c37f74e58f6e4d3ca4e4cba0e3046e2",
+      "local_summary": "references/ESP32_NAS_EXAMPLE.md",
+      "role": "community architecture example for an ESP-WROOM-32 SD-card HTTP file server",
+      "authority": "non-authoritative implementation example",
+      "reuse_policy": "No repository license was declared when reviewed; use concepts and review findings, but do not copy substantial source without confirmed permission.",
+      "generator_support": "reference_only_not_a_supported_codegen_project_type"
+    },
+    {
+      "id": "espressif_gpio_tool",
+      "url": "https://github.com/espressif/esp-gpio-tool",
+      "reviewed_commit": "55f12112a8096a0bd063f6777d9ad3fc77521c42",
+      "local_summary": "references/ESP_GPIO_TOOL.md",
+      "role": "manufacturer GPIO capability and assignment planning reference",
+      "authority": "planning aid; exact datasheet, TRM, errata, module, and board schematic remain authoritative"
+    },
+    {
+      "id": "community_mcpesp",
+      "url": "https://github.com/ertgtct/mcpesp",
+      "reviewed_commit": "9e1dabe483934f81959c99806be8a207727b7cc4",
+      "local_summary": "references/MCPESP_REFERENCE.md",
+      "role": "community ESP32-hosted MCP architecture example",
+      "reuse_policy": "No declared license when reviewed; do not copy substantial code without permission.",
+      "security": "Plain HTTP, wildcard CORS, and no authentication/authorization; never expose actuator tools without controls."
+    },
+    {
+      "id": "esp32_breadboard_layout_reference",
+      "url": "https://www.schematik.io/blog/esp32-on-a-breadboard",
+      "local_summary": "references/BREADBOARD_ASSEMBLY.md",
+      "role": "supplementary physical breadboard layout guidance"
+    },
+    {
+      "id": "community_esp32_s3_tiny_llm_example",
+      "url": "https://github.com/DaveBben/esp32-llm",
+      "reviewed_commit": "934dab4d242d259abd88678488ea3b62d4fca601",
+      "local_summary": "references/ESP32_LLM_EXAMPLE.md",
+      "role": "community example of local 260K-parameter TinyStories transformer inference on ESP32-S3",
+      "authority": "non-authoritative implementation and benchmark example",
+      "hardware_scope": "ESP32-S3FH4R2-class target with 2 MB PSRAM; other targets require a fresh memory and optimization design",
+      "reuse_policy": "No repository license was declared when reviewed; confirm all source, model, tokenizer, and dependency licenses before reuse.",
+      "generator_support": "reference_only_not_a_supported_codegen_project_type"
+    }
+  ],
+  "mcp_integrations": [
+    {
+      "id": "espressif_documentation_mcp",
+      "endpoint": "https://mcp.espressif.com/docs",
+      "role": "discover and retrieve Espressif documentation through server-advertised MCP tools",
+      "status": "not_available_in_current_runtime",
+      "last_connection_observation": "No Espressif MCP tools or resources were exposed to this runtime. A plain HTTP GET returned 405 Method Not Allowed; this is not a completed MCP handshake.",
+      "tool_discovery": "When this server is connected, use only its currently advertised tools and schemas; do not guess tool names or parameters. The endpoint URL alone does not provide tool access."
+    },
+    {
+      "id": "espressif_engineering_mcp",
+      "endpoint": "https://ts-mcp.espressif.com/mcp",
+      "role": "use Espressif engineering tools according to their advertised descriptions",
+      "status": "not_available_in_current_runtime",
+      "last_connection_observation": "MCP connection initialization returned invalid_token and requested that the MCP client reconnect to refresh authentication.",
+      "tool_discovery": "When this server is connected, discover capabilities dynamically. Gate any operation that affects a device, project, or physical test fixture. The endpoint URL alone does not provide tool access."
+    }
+  ],
+  "supported_generated_project_types": [
+    "custom_gpio_application",
+    "output_webserver",
+    "analog_monitor",
+    "digital_input_monitor",
+    "websocket_pwm",
+    "timer_schedule_webserver",
+    "cloud_gpio_control",
+    "historical_charts_csv",
+    "google_sheets_logger",
+    "deep_sleep_timer",
+    "deep_sleep_ext0",
+    "deep_sleep_touch"
+  ],
+  "capabilities": [
+    "prompt_to_project_spec",
+    "generate_supported_project_from_prompt",
+    "arduino_firmware_generation",
+    "existing_project_review",
+    "datasheet_grounded_hardware_review",
+    "project_specific_local_rag",
+    "automatic_code_correction_with_diff_review",
+    "debug_build_errors",
+    "debug_serial_logs",
+    "live_serial_log_monitoring",
+    "crash_and_watchdog_signature_analysis",
+    "validate_generated_project",
+    "compile_firmware",
+    "flash_with_confirmation",
+    "analyze_supplied_post_flash_serial_logs",
+    "review_esp32_sd_http_file_server_designs",
+    "review_esp32_s3_on_device_tiny_llm_inference"
+  ],
+  "advanced_feature_status": [
+    {
+      "id": "automatic_code_correction_with_diff_review",
+      "status": "implemented",
+      "entrypoint": "agent.py --fix",
+      "behavior": "Generate constrained replacements for existing project files, show a unified diff, require APPLY, then rerun requested structural validation/build.",
+      "write_scope": "existing text source/config files inside the selected project only"
+    },
+    {
+      "id": "serial_log_monitoring",
+      "status": "implemented",
+      "entrypoint": "agent.py --monitor --port COMx",
+      "behavior": "Capture a bounded live serial session when pyserial or the selected framework monitor is installed; saved logs can also be analyzed.",
+      "safety": "Opening a serial port can reset the board; monitor requires MONITOR confirmation."
+    },
+    {
+      "id": "crash_and_watchdog_analysis",
+      "status": "implemented",
+      "entrypoint": "agent.py --serial-log PATH or --monitor",
+      "behavior": "Classify common brownout, panic, watchdog, stack/heap, boot-image, reset, and backtrace signatures as evidence; correlate with user logs and ELF when available."
+    },
+    {
+      "id": "gdb_openocd_debugging",
+      "status": "planned",
+      "requirements": ["board-specific JTAG wiring", "debug probe/interface config", "matching GDB/OpenOCD toolchain", "ELF and matching source revision"],
+      "current_behavior": "Can reason about supplied debugger logs but does not launch an OpenOCD/GDB session."
+    },
+    {
+      "id": "hardware_in_the_loop_testing",
+      "status": "planned",
+      "requirements": ["board profile", "declared sensors/actuators", "test fixture and instrumentation", "safe power isolation", "per-test approval for physical outputs"],
+      "current_behavior": "Can design a test plan; no generic hardware test runner is connected."
+    },
+    {
+      "id": "mobile_accessible_agent_dashboard",
+      "status": "planned",
+      "requirements": ["responsive agent UI", "authentication", "authorized network/VPN access", "isolated local build/flash worker"],
+      "current_behavior": "The codegen UI is responsive but binds to localhost and is not a remote agent dashboard."
+    },
+    {
+      "id": "project_specific_rag_knowledge_base",
+      "status": "implemented_local_lexical_retrieval",
+      "entrypoint": "automatic per-request retrieval in agent.py",
+      "behavior": "Rank relevant local project chunks with BM25-style lexical scoring; skip common secret files and redact credentials. No vector embeddings or persistent index are used."
+    }
+  ],
+  "tools": [
+    "project_reader",
+    "project_rag_retriever",
+    "esp32_codegen_generate",
+    "esp32_codegen_structural_validation",
+    "esp32_chip_datasheet_reference",
+    "reviewed_file_patch_writer",
+    "arduino_cli_compile",
+    "platformio_build",
+    "esp_idf_build",
+    "serial_log_file_analysis",
+    "live_serial_monitor",
+    "crash_watchdog_signature_scanner",
+    "approval_gated_usb_flash"
+  ],
+  "codegen_commands": ["generate", "validate", "doctor", "serve", "list-boards", "list-types", "list-modules"],
+  "development_workflow": [
+    "understand_prompt_and_hardware",
+    "identify_exact_chip_module_board_and_datasheet_scope",
+    "select_board_framework_pins_and_libraries",
+    "check_pin_multiplexing_boot_straps_power_memory_and_electrical_limits",
+    "retrieve_relevant_project_files_for_each_task",
+    "generate_supported_project_with_local_codegen_or_review_existing_firmware",
+    "validate_project_structure",
+    "compile_and_diagnose_errors",
+    "analyze_serial_panic_watchdog_and_brownout_signatures",
+    "propose_code_fix_show_diff_and_wait_for_apply_confirmation",
+    "revalidate_and_rebuild_after_accepted_fix",
+    "capture_serial_output_with_bounded_monitor_session",
+    "request_flash_approval",
+    "flash_to_selected_port",
+    "analyze_supplied_serial_logs_and_iterate"
+  ],
+  "autonomy": "generate_new_projects; retrieve_local_project_context; propose_fixes_then_write_only_after_APPLY; require_explicit_flash_confirmation",
+  "safety_policy": "Never flash, erase, change fuses, run physical HIL actions, expose a network dashboard, or alter physical hardware behavior without explicit user approval. Serial monitoring requires MONITOR confirmation because opening a port can reset the board.",
+  "note": "This configures an existing LLM; it is not newly trained model weights. The Espressif v5.3 datasheet applies only to classic ESP32 variants listed in that document; other chip families require their own datasheets. Active features and planned integrations are distinguished in advanced_feature_status. Espressif MCP tools are not available in the current runtime: the documentation endpoint has not completed MCP negotiation, and the engineering endpoint returned invalid_token. Register/reconnect the servers in an MCP-capable host and refresh authentication before relying on their tools. The local Python CLI does not implement MCP transport or tool invocation. Local project retrieval is lexical BM25-style retrieval, not a vector database. New project families require corresponding codegen templates or model-generated file-writing support. Override OPENAI_MODEL for your provider."
+}
